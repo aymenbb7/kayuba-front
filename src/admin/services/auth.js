@@ -1,95 +1,52 @@
-import axios from 'axios';
+import { supabase } from '../../services/api';
+import api from '../../services/api';
 
-const adminApi = axios.create({
-    baseURL: 'http://127.0.0.1:8000/api/',
-    headers: {
-        'Content-Type': 'application/json',
-    },
-});
+// Map adminApi directly to our Supabase compatibility wrapper
+const adminApi = api;
 
-// Interceptor to attach the JWT access token to every request
-adminApi.interceptors.request.use(
-    (config) => {
-        const token = localStorage.getItem('kayuba_admin_access_token');
-        if (token) {
-            config.headers['Authorization'] = `Bearer ${token}`;
-        }
-        return config;
-    },
-    (error) => Promise.reject(error)
-);
+export const login = async (emailOrUsername, password) => {
+  let email = emailOrUsername;
+  if (!email.includes('@')) {
+    email = `${emailOrUsername}@example.com`;
+  }
 
-// Interceptor to handle JWT token expiration (401 Unauthorized)
-adminApi.interceptors.response.use(
-    (response) => response,
-    async (error) => {
-        const originalRequest = error.config;
-        if (error.response?.status === 401 && !originalRequest._retry) {
-            originalRequest._retry = true;
-            try {
-                const refresh = localStorage.getItem('kayuba_admin_refresh_token');
-                if (refresh) {
-                    const res = await axios.post('http://127.0.0.1:8000/api/token/refresh/', { refresh });
-                    const newAccess = res.data.access;
-                    localStorage.setItem('kayuba_admin_access_token', newAccess);
-                    adminApi.defaults.headers.common['Authorization'] = `Bearer ${newAccess}`;
-                    originalRequest.headers['Authorization'] = `Bearer ${newAccess}`;
-                    return adminApi(originalRequest);
-                }
-            } catch (refreshError) {
-                // If refreshing fails, log out the user
-                logout();
-                window.location.href = '/admin/login';
-            }
-        }
-        return Promise.reject(error);
-    }
-);
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
 
-export const login = async (username, password) => {
-    const response = await axios.post('http://127.0.0.1:8000/api/token/', { username, password });
-    if (response.data.access) {
-        localStorage.setItem('kayuba_admin_access_token', response.data.access);
-        localStorage.setItem('kayuba_admin_refresh_token', response.data.refresh);
-        localStorage.setItem('kayuba_admin_user', JSON.stringify({ username }));
-    }
-    return response.data;
+  if (error) {
+    console.error('Supabase authentication error:', error);
+    throw error;
+  }
+
+  localStorage.setItem('kayuba_admin_authenticated', 'true');
+  localStorage.setItem('kayuba_admin_user', JSON.stringify({ email: data.user.email }));
+
+  return {
+    access: 'supabase-session-active',
+    refresh: 'supabase-session-active',
+    user: { email: data.user.email }
+  };
 };
 
-export const logout = () => {
-    localStorage.removeItem('kayuba_admin_access_token');
-    localStorage.removeItem('kayuba_admin_refresh_token');
-    localStorage.removeItem('kayuba_admin_user');
+export const logout = async () => {
+  try {
+    await supabase.auth.signOut();
+  } catch (err) {
+    console.error('Supabase signOut error:', err);
+  }
+  localStorage.removeItem('kayuba_admin_authenticated');
+  localStorage.removeItem('kayuba_admin_user');
 };
 
 export const isAuthenticated = () => {
-    const token = localStorage.getItem('kayuba_admin_access_token');
-    if (!token) return false;
-    
-    try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        if (payload.exp * 1000 < Date.now()) {
-            const refresh = localStorage.getItem('kayuba_admin_refresh_token');
-            if (!refresh) {
-                logout();
-                return false;
-            }
-            const refreshPayload = JSON.parse(atob(refresh.split('.')[1]));
-            if (refreshPayload.exp * 1000 < Date.now()) {
-                logout();
-                return false;
-            }
-        }
-        return true;
-    } catch (e) {
-        logout();
-        return false;
-    }
+  return localStorage.getItem('kayuba_admin_authenticated') === 'true';
 };
 
 export const getCurrentUser = () => {
-    const userStr = localStorage.getItem('kayuba_admin_user');
-    return userStr ? JSON.parse(userStr) : null;
+  const userStr = localStorage.getItem('kayuba_admin_user');
+  return userStr ? JSON.parse(userStr) : null;
 };
 
 export default adminApi;
