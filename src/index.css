@@ -1,0 +1,309 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap');
+
+@import "tailwindcss";
+
+/* =============================================
+   KAYUBA RESTAURANT — LUXURY DESIGN SYSTEM
+   ============================================= */
+
+@theme {
+  /* Color Palette - Cinematic Emerald Green & Gold */
+  --color-kayuba-black:    #030705;  /* Extremely dark green, almost black */
+  --color-kayuba-deep:     #06100b;  /* Deep emerald shadow */
+  --color-kayuba-card:     #0a1a12;  /* Slightly lighter for cards */
+  --color-kayuba-emerald:  #0d2b1c;  /* Emerald accent */
+  --color-kayuba-gold:     #d4af37;
+  --color-kayuba-gold-light: #e8cc6a;
+  --color-kayuba-gold-dark:  #a8892a;
+  --color-kayuba-cream:    #f5efe4;
+  --color-kayuba-warm:     #ede0cc;
+  --color-kayuba-muted:    rgba(245, 239, 228, 0.5);
+
+  /* Typography */
+  --font-heading:  'Playfair Display', 'Cormorant Garamond', serif;
+  --font-serif:    'Cormorant Garamond', serif;
+  --font-body:     'Inter', sans-serif;
+
+  /* Spacing scale additions */
+  --spacing-section: 120px;
+}
+
+/* =============================================
+   BASE RESETS
+   ============================================= */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+    cursor: default;
+  }
+
+  body {
+    background-color: var(--color-kayuba-black);
+    color: var(--color-kayuba-cream);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    line-height: 1.7;
+    cursor: default;
+  }
+
+  ::selection {
+    background-color: var(--color-kayuba-gold);
+    color: var(--color-kayuba-black);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    font-weight: 600;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  button {
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-family: inherit;
+  }
+
+  /* Mobile: restore default cursor */
+  @media (pointer: coarse) {
+    html { cursor: auto; }
+    button { cursor: pointer; }
+  }
+}
+
+/* =============================================
+   CUSTOM UTILITIES
+   ============================================= */
+@layer utilities {
+
+  /* ---- Text Effects ---- */
+  .text-glow {
+    text-shadow: 0 0 25px rgba(212, 175, 55, 0.25),
+                 0 0 50px rgba(212, 175, 55, 0.1);
+  }
+  .text-glow-sm {
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.15);
+  }
+
+  /* ---- Glassmorphism ---- */
+  .glass-dark {
+    background: rgba(3, 7, 5, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+  }
+
+  /* ---- Luxury Borders ---- */
+  .luxury-border {
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    transition: border-color 0.5s ease;
+  }
+  .luxury-border:hover {
+    border-color: rgba(212, 175, 55, 0.7);
+  }
+
+  /* ---- Gold Divider ---- */
+  .gold-divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .gold-divider::before,
+  .gold-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(212, 175, 55, 0.4), transparent);
+  }
+
+  /* ---- Scrollbar ---- */
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* ---- Cinematic Overlays & Gradients ---- */
+  .film-grain {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.02;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  }
+  
+  .vignette {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9998;
+    background: radial-gradient(circle at center, transparent 30%, rgba(3, 7, 5, 0.65) 100%);
+  }
+
+  .overlay-hero {
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(3,7,5,0.85) 100%
+    );
+  }
+  .overlay-card {
+    background: linear-gradient(
+      to top,
+      rgba(3,7,5,0.9) 0%,
+      transparent 80%
+    );
+  }
+
+  /* ---- Luxury Card ---- */
+  .luxury-card {
+    background: var(--color-kayuba-card);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    transition: border-color 0.5s ease, transform 0.5s ease;
+  }
+  .luxury-card:hover {
+    border-color: rgba(212, 175, 55, 0.25);
+    transform: translateY(-4px);
+  }
+
+  /* ---- Gold Button ---- */
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 2.5rem;
+    background-color: var(--color-kayuba-gold);
+    color: var(--color-kayuba-black);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: var(--font-body);
+    transition: all 0.4s ease;
+    border: 1px solid var(--color-kayuba-gold);
+  }
+  .btn-gold:hover {
+    background-color: transparent;
+    color: var(--color-kayuba-gold);
+  }
+
+  /* ---- Ghost Button ---- */
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 2.5rem;
+    background-color: transparent;
+    color: var(--color-kayuba-cream);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-family: var(--font-body);
+    border: 1px solid rgba(245, 239, 228, 0.3);
+    transition: all 0.4s ease;
+  }
+  .btn-ghost:hover {
+    border-color: var(--color-kayuba-gold);
+    color: var(--color-kayuba-gold);
+  }
+
+  /* ---- Section heading ---- */
+  .section-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--color-kayuba-gold);
+    font-family: var(--font-body);
+    font-weight: 500;
+  }
+  .section-title {
+    font-family: var(--font-heading);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-kayuba-cream);
+    line-height: 1.05;
+  }
+
+  /* ---- Gold ornament ---- */
+  .ornament {
+    color: var(--color-kayuba-gold);
+    font-size: 1.5rem;
+  }
+}
+
+/* =============================================
+   CUSTOM CURSOR
+   ============================================= */
+.cursor-dot {
+  position: fixed;
+  top: 0; left: 0;
+  width: 8px; height: 8px;
+  background: var(--color-kayuba-gold);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+}
+
+.cursor-ring {
+  position: fixed;
+  top: 0; left: 0;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(212, 175, 55, 0.6);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: width 0.4s ease, height 0.4s ease, border-color 0.4s ease, background 0.4s ease;
+}
+
+.cursor-ring.hovering {
+  width: 60px; height: 60px;
+  border-color: rgba(212, 175, 55, 0.9);
+  background: rgba(212, 175, 55, 0.06);
+}
+
+/* =============================================
+   SCROLLBAR GLOBAL
+   ============================================= */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--color-kayuba-black); }
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.3);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-kayuba-gold); }
